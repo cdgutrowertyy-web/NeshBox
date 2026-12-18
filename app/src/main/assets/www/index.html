@@ -1,0 +1,1533 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <meta name="theme-color" content="#131315">
+    <title>NeshBOX</title>
+    <style>
+        @font-face {
+            font-family: "Newgrounds";
+            src: url("fonts/newgrounds.otf") format("opentype");
+            font-display: swap;
+        }
+
+        :root {
+            color-scheme: dark;
+            --page: #131315;
+            --panel: #1f2024;
+            --header: #18181b;
+            --orange: #ffa500;
+            --line: #33353b;
+            --muted: #a4a5aa;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            width: 100%;
+            min-height: 100%;
+            margin: 0;
+            background: var(--page);
+            color: #f3f3f4;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+        }
+
+        button,
+        input {
+            font: inherit;
+        }
+
+        button {
+            border: 1px solid var(--line);
+            border-radius: 2px;
+            background: #28292e;
+            color: #f3f3f4;
+            cursor: pointer;
+            font-weight: 700;
+            letter-spacing: .04em;
+        }
+
+        button:hover,
+        button:focus-visible {
+            border-color: var(--orange);
+            outline: none;
+        }
+
+        .site-header {
+            position: sticky;
+            z-index: 4;
+            top: 0;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 14px;
+            min-height: 64px;
+            padding: 10px max(16px, calc((100% - 1120px) / 2));
+            border-bottom: 1px solid var(--line);
+            background: var(--header);
+        }
+
+        .brand {
+            margin-right: auto;
+            color: var(--orange);
+            font-family: Newgrounds, Arial, Helvetica, sans-serif;
+            font-size: 25px;
+            letter-spacing: .04em;
+            text-decoration: none;
+        }
+
+        .header-actions,
+        .rating-filters,
+        .backup-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .header-actions button,
+        .backup-actions button,
+        .rating-filters button {
+            min-height: 34px;
+            padding: 7px 10px;
+            font-size: 11px;
+        }
+
+        .rating-filters {
+            width: 100%;
+            padding-top: 5px;
+            border-top: 1px solid #292a2f;
+        }
+
+        .filter-label {
+            margin-right: 3px;
+            color: var(--muted);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: .1em;
+        }
+
+        .rating-filters button.selected {
+            border-color: var(--orange);
+            color: var(--orange);
+        }
+
+        main {
+            width: min(1120px, 100%);
+            min-height: calc(100vh - 64px);
+            margin: 0 auto;
+            padding: 24px 16px 40px;
+        }
+
+        .section-heading {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: end;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        h1,
+        h2,
+        h3 {
+            margin: 0;
+            font-family: Newgrounds, Arial, Helvetica, sans-serif;
+            font-weight: 700;
+            letter-spacing: .04em;
+        }
+
+        h1 {
+            color: #fff;
+            font-size: 23px;
+        }
+
+        .catalog-count {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .backup-actions button {
+            background: #1f2024;
+        }
+
+        .empty-state {
+            padding: 46px 18px;
+            border: 1px solid var(--line);
+            background: var(--panel);
+            color: var(--muted);
+            text-align: center;
+            line-height: 1.6;
+        }
+
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(205px, 1fr));
+            gap: 14px;
+        }
+
+        .game-card {
+            min-width: 0;
+            overflow: hidden;
+            border: 1px solid var(--line);
+            background: var(--panel);
+        }
+
+        .cover {
+            position: relative;
+            display: grid;
+            width: 100%;
+            aspect-ratio: 16 / 10;
+            place-items: center;
+            overflow: hidden;
+            border-bottom: 1px solid var(--line);
+            background: #17181b;
+        }
+
+        .cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .cover-placeholder {
+            color: #777980;
+            font-family: Newgrounds, Arial, Helvetica, sans-serif;
+            font-size: 30px;
+        }
+
+        .rating-badge {
+            position: absolute;
+            top: 9px;
+            left: 9px;
+            display: grid;
+            width: 28px;
+            height: 28px;
+            place-items: center;
+            border: 1px solid rgba(255, 255, 255, .36);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 700;
+            text-shadow: 0 1px 2px #000;
+        }
+
+        .game-card-content {
+            padding: 12px;
+        }
+
+        .game-title {
+            overflow: hidden;
+            margin-bottom: 6px;
+            font-size: 15px;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .game-filename {
+            overflow: hidden;
+            margin-bottom: 12px;
+            color: var(--muted);
+            font-size: 11px;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .card-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 7px;
+        }
+
+        .card-actions button {
+            min-height: 35px;
+            padding: 7px 5px;
+            font-size: 10px;
+        }
+
+        .play-button {
+            grid-column: span 2;
+            border-color: #9b6700;
+            background: var(--orange);
+            color: #151515;
+        }
+
+        .play-button:hover,
+        .play-button:focus-visible {
+            border-color: #fff;
+            background: #ffb52e;
+            color: #111;
+        }
+
+        .delete-button {
+            color: #f4a1a1;
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            z-index: 20;
+            inset: 0;
+            display: grid;
+            padding: 20px;
+            place-items: center;
+            background: rgba(0, 0, 0, .78);
+        }
+
+        .modal-panel {
+            width: min(460px, 100%);
+            max-height: 80vh;
+            overflow: auto;
+            border: 1px solid var(--line);
+            background: var(--panel);
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 13px 15px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .modal-header h2 {
+            color: var(--orange);
+            font-size: 17px;
+        }
+
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            color: var(--orange);
+        }
+
+        .modal-content {
+            padding: 15px;
+        }
+
+        .medal-list {
+            display: grid;
+            gap: 8px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .medal-list li {
+            padding: 10px;
+            border: 1px solid var(--line);
+            background: #18191c;
+        }
+
+        .medal-empty {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .toast-stack {
+            position: fixed;
+            z-index: 30;
+            right: 16px;
+            bottom: 16px;
+            display: grid;
+            width: min(330px, calc(100% - 32px));
+            gap: 8px;
+        }
+
+        .toast {
+            padding: 12px 14px;
+            border: 1px solid var(--orange);
+            background: #1f2024;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, .4);
+            color: #fff;
+            font-size: 12px;
+        }
+
+        .toast strong {
+            display: block;
+            margin-bottom: 4px;
+            color: var(--orange);
+            font-family: Newgrounds, Arial, Helvetica, sans-serif;
+        }
+
+        .game-view {
+            position: fixed;
+            z-index: 10;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            background: #000;
+        }
+
+        .game-toolbar {
+            position: absolute;
+            z-index: 12;
+            top: 8px;
+            right: 8px;
+            left: 8px;
+            display: flex;
+            justify-content: space-between;
+            pointer-events: none;
+        }
+
+        .game-toolbar button {
+            min-height: 36px;
+            padding: 7px 11px;
+            border-color: rgba(255, 255, 255, .35);
+            background: rgba(25, 26, 29, .72);
+            pointer-events: auto;
+        }
+
+        .game-toolbar .game-name {
+            max-width: 55vw;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .player-host {
+            display: grid;
+            width: 100%;
+            height: 100%;
+            place-items: center;
+        }
+
+        ruffle-player {
+            display: block;
+            width: 100%;
+            height: 100%;
+            outline: none;
+        }
+
+        .touch-controls {
+            position: absolute;
+            z-index: 11;
+            right: 14px;
+            bottom: 16px;
+            left: 14px;
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            pointer-events: none;
+        }
+
+        .touch-controls.hidden {
+            display: none;
+        }
+
+        .dpad {
+            display: grid;
+            grid-template-columns: repeat(3, 54px);
+            grid-template-rows: repeat(3, 48px);
+            gap: 3px;
+        }
+
+        .touch-button {
+            display: grid;
+            min-width: 54px;
+            min-height: 48px;
+            place-items: center;
+            border: 1px solid rgba(255, 255, 255, .36);
+            background: rgba(60, 61, 65, .56);
+            color: #fff;
+            font-size: 15px;
+            touch-action: none;
+            user-select: none;
+            pointer-events: auto;
+        }
+
+        .dpad .up {
+            grid-area: 1 / 2;
+        }
+
+        .dpad .left {
+            grid-area: 2 / 1;
+        }
+
+        .dpad .right {
+            grid-area: 2 / 3;
+        }
+
+        .dpad .down {
+            grid-area: 3 / 2;
+        }
+
+        .action-pad {
+            display: flex;
+            align-items: end;
+            gap: 9px;
+        }
+
+        .action-pad .touch-button {
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            font-weight: 700;
+        }
+
+        .action-pad .space-button {
+            width: 85px;
+            height: 46px;
+            border-radius: 2px;
+            font-size: 11px;
+        }
+
+        @media (max-width: 520px) {
+            .site-header {
+                gap: 10px;
+                padding: 9px 12px;
+            }
+
+            .brand {
+                font-size: 22px;
+            }
+
+            .header-actions {
+                gap: 5px;
+            }
+
+            .header-actions button {
+                padding: 7px;
+                font-size: 9px;
+            }
+
+            main {
+                padding: 18px 12px 30px;
+            }
+
+            .game-grid {
+                grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+                gap: 9px;
+            }
+
+            .game-card-content {
+                padding: 9px;
+            }
+
+            .dpad {
+                grid-template-columns: repeat(3, 46px);
+                grid-template-rows: repeat(3, 42px);
+            }
+
+            .touch-button {
+                min-width: 46px;
+                min-height: 42px;
+            }
+
+            .action-pad {
+                gap: 5px;
+            }
+
+            .action-pad .touch-button {
+                width: 48px;
+                height: 48px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="#" aria-label="NeshBOX home">NeshBOX</a>
+        <div class="header-actions">
+            <button id="add-game-button" type="button">+ ЗАГРУЗИТЬ SWF</button>
+            <button id="open-site-button" type="button">OPEN SITE</button>
+        </div>
+        <div class="rating-filters" aria-label="Filter by rating">
+            <span class="filter-label">RATING</span>
+            <button type="button" class="selected" data-filter="ALL">ALL</button>
+            <button type="button" data-filter="E">E</button>
+            <button type="button" data-filter="T">T</button>
+            <button type="button" data-filter="M">M</button>
+            <button type="button" data-filter="A">A</button>
+        </div>
+    </header>
+
+    <main>
+        <section aria-labelledby="catalog-title">
+            <div class="section-heading">
+                <div>
+                    <h1 id="catalog-title">GAME CATALOG</h1>
+                    <div class="catalog-count" id="catalog-count">0 games</div>
+                </div>
+                <div class="backup-actions">
+                    <button id="export-backup-button" type="button">EXPORT BACKUP</button>
+                    <button id="import-backup-button" type="button">IMPORT BACKUP</button>
+                </div>
+            </div>
+            <div class="game-grid" id="game-grid"></div>
+            <div class="empty-state" id="empty-state">
+                YOUR GAME CATALOG IS EMPTY.<br>
+                ВЫБЕРИТЕ + ЗАГРУЗИТЬ SWF, ЧТОБЫ ДОБАВИТЬ ИГРУ ДЛЯ ОФЛАЙН-ЗАПУСКА.
+            </div>
+        </section>
+    </main>
+
+    <input id="swf-input" type="file" accept=".swf,application/x-shockwave-flash" hidden>
+    <input id="backup-input" type="file" accept=".json,application/json" hidden>
+    <input id="cover-input" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+    <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+    <div class="modal-backdrop" id="modal-backdrop" hidden>
+        <section class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+            <div class="modal-header">
+                <h2 id="modal-title">MEDALS</h2>
+                <button class="modal-close" id="modal-close" type="button" aria-label="Close">X</button>
+            </div>
+            <div class="modal-content" id="modal-content"></div>
+        </section>
+    </div>
+    <script src="ruffle.js"></script>
+    <script>
+        (() => {
+            "use strict";
+
+            const DATABASE_NAME = "neshbox-library";
+            const DATABASE_VERSION = 1;
+            const STORE_NAME = "games";
+            const RATINGS = ["E", "T", "M", "A"];
+            const RATING_COLORS = {
+                E: "#31834a",
+                T: "#2871a9",
+                M: "#b87713",
+                A: "#a53434"
+            };
+            const state = {
+                database: null,
+                games: [],
+                filter: "ALL",
+                activeGameId: null,
+                activePlayer: null,
+                pressedKeys: new Set(),
+                activeTouchKeys: new Map(),
+                controllerKeys: new Set(),
+                coverGameId: null,
+                manualCoverGames: new Set()
+            };
+
+            const elements = {
+                addGame: document.getElementById("add-game-button"),
+                openSite: document.getElementById("open-site-button"),
+                swfInput: document.getElementById("swf-input"),
+                backupInput: document.getElementById("backup-input"),
+                coverInput: document.getElementById("cover-input"),
+                exportBackup: document.getElementById("export-backup-button"),
+                importBackup: document.getElementById("import-backup-button"),
+                gameGrid: document.getElementById("game-grid"),
+                emptyState: document.getElementById("empty-state"),
+                catalogCount: document.getElementById("catalog-count"),
+                toastStack: document.getElementById("toast-stack"),
+                modalBackdrop: document.getElementById("modal-backdrop"),
+                modalTitle: document.getElementById("modal-title"),
+                modalContent: document.getElementById("modal-content"),
+                modalClose: document.getElementById("modal-close")
+            };
+
+            function openDatabase() {
+                return new Promise((resolve, reject) => {
+                    const request = indexedDB.open(DATABASE_NAME, DATABASE_VERSION);
+                    request.onupgradeneeded = () => {
+                        const database = request.result;
+                        if (!database.objectStoreNames.contains(STORE_NAME)) {
+                            database.createObjectStore(STORE_NAME, { keyPath: "id" });
+                        }
+                    };
+                    request.onsuccess = () => resolve(request.result);
+                    request.onerror = () => reject(request.error || new Error("Unable to open the game catalog"));
+                });
+            }
+
+            function readAllGames() {
+                return new Promise((resolve, reject) => {
+                    const request = state.database
+                        .transaction(STORE_NAME, "readonly")
+                        .objectStore(STORE_NAME)
+                        .getAll();
+                    request.onsuccess = () => resolve(request.result || []);
+                    request.onerror = () => reject(request.error || new Error("Unable to read the game catalog"));
+                });
+            }
+
+            function saveGame(game) {
+                return new Promise((resolve, reject) => {
+                    const transaction = state.database.transaction(STORE_NAME, "readwrite");
+                    transaction.objectStore(STORE_NAME).put(game);
+                    transaction.oncomplete = () => resolve(game);
+                    transaction.onerror = () => reject(transaction.error || new Error("Unable to save the game"));
+                    transaction.onabort = () => reject(transaction.error || new Error("Saving the game was cancelled"));
+                });
+            }
+
+            function deleteGame(id) {
+                return new Promise((resolve, reject) => {
+                    const transaction = state.database.transaction(STORE_NAME, "readwrite");
+                    transaction.objectStore(STORE_NAME).delete(id);
+                    transaction.oncomplete = resolve;
+                    transaction.onerror = () => reject(transaction.error || new Error("Unable to remove the game"));
+                });
+            }
+
+            function showToast(title, message) {
+                const toast = document.createElement("div");
+                toast.className = "toast";
+                const heading = document.createElement("strong");
+                heading.textContent = title;
+                const body = document.createElement("span");
+                body.textContent = message;
+                toast.append(heading, body);
+                elements.toastStack.append(toast);
+                window.setTimeout(() => toast.remove(), 4200);
+            }
+
+            function makeId() {
+                if (window.crypto && typeof window.crypto.randomUUID === "function") {
+                    return window.crypto.randomUUID();
+                }
+                return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+            }
+
+            function fileBaseName(fileName) {
+                return fileName.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim() || "Untitled game";
+            }
+
+            async function inspectSwf(buffer) {
+                const bytes = new Uint8Array(buffer);
+                if (bytes.length > 8 && bytes[0] === 67 && typeof DecompressionStream === "function") {
+                    try {
+                        const compressedBody = new Blob([bytes.subarray(8)])
+                            .stream()
+                            .pipeThrough(new DecompressionStream("deflate"));
+                        const body = new Uint8Array(await new Response(compressedBody).arrayBuffer());
+                        const expanded = new Uint8Array(8 + body.length);
+                        expanded.set(bytes.subarray(0, 8));
+                        expanded[0] = 70;
+                        expanded.set(body, 8);
+                        return expanded;
+                    } catch (error) {
+                        console.warn("Unable to inspect the compressed SWF payload", error);
+                    }
+                }
+                return bytes;
+            }
+
+            function extractGameTitle(bytes, fileName) {
+                const source = new TextDecoder("utf-8", { fatal: false }).decode(bytes);
+                const xmlCandidates = source.match(/<[^>]*dc:title\b[^>]*>[\s\S]*?<\/[^>]*dc:title\s*>/gi) || [];
+                for (const candidate of xmlCandidates) {
+                    try {
+                        const documentXml = new DOMParser().parseFromString(candidate, "application/xml");
+                        const titleNode = documentXml.getElementsByTagNameNS("*", "title")[0];
+                        const title = titleNode && titleNode.textContent
+                            ? titleNode.textContent.trim()
+                            : candidate.replace(/<[^>]+>/g, "").trim();
+                        if (title && title !== "parsererror") {
+                            return title;
+                        }
+                    } catch (error) {
+                        console.warn("Unable to parse the embedded game title", error);
+                    }
+                }
+                return fileBaseName(fileName);
+            }
+
+            function imageDataUrl(bytes) {
+                const minimumLength = 5 * 1024;
+                const pngSignature = [137, 80, 78, 71, 13, 10, 26, 10];
+                for (let start = 0; start < bytes.length - minimumLength; start += 1) {
+                    let isPng = true;
+                    for (let offset = 0; offset < pngSignature.length; offset += 1) {
+                        if (bytes[start + offset] !== pngSignature[offset]) {
+                            isPng = false;
+                            break;
+                        }
+                    }
+                    if (isPng) {
+                        for (let end = start + minimumLength; end < bytes.length - 8; end += 1) {
+                            if (bytes[end] === 0 && bytes[end + 1] === 0
+                                    && bytes[end + 2] === 0 && bytes[end + 3] === 0
+                                    && bytes[end + 4] === 73 && bytes[end + 5] === 69
+                                    && bytes[end + 6] === 78 && bytes[end + 7] === 68) {
+                                return bytesToDataUrl(bytes.subarray(start, end + 8), "image/png");
+                            }
+                        }
+                    }
+                    if (bytes[start] === 0xFF && bytes[start + 1] === 0xD8) {
+                        for (let end = start + minimumLength; end < bytes.length - 1; end += 1) {
+                            if (bytes[end] === 0xFF && bytes[end + 1] === 0xD9) {
+                                return bytesToDataUrl(bytes.subarray(start, end + 2), "image/jpeg");
+                            }
+                        }
+                    }
+                }
+                return null;
+            }
+
+            function bytesToDataUrl(bytes, mimeType) {
+                let binary = "";
+                const chunkSize = 0x8000;
+                for (let offset = 0; offset < bytes.length; offset += chunkSize) {
+                    binary += String.fromCharCode(...bytes.subarray(offset, offset + chunkSize));
+                }
+                return `data:${mimeType};base64,${btoa(binary)}`;
+            }
+
+            function detectRating(bytes) {
+                const text = new TextDecoder("latin1").decode(bytes).toLowerCase();
+                const contains = (words) => words.some((word) => text.includes(word));
+                if (contains(["gore", "horror"])) {
+                    return "A";
+                }
+                if (contains(["kill", "dead", "gun"])) {
+                    return "M";
+                }
+                if (contains(["blood", "zombie"])) {
+                    return "T";
+                }
+                return "E";
+            }
+
+            async function addSwfFile(file) {
+                const buffer = await file.arrayBuffer();
+                const bytes = await inspectSwf(buffer);
+                const embeddedCover = imageDataUrl(bytes);
+                const game = {
+                    id: makeId(),
+                    name: extractGameTitle(bytes, file.name),
+                    fileName: file.name,
+                    swf: buffer,
+                    cover: embeddedCover,
+                    coverType: embeddedCover ? "embedded" : "none",
+                    rating: detectRating(bytes),
+                    medals: [],
+                    addedAt: Date.now()
+                };
+                await saveGame(game);
+                await refreshCatalog();
+                showToast("NeshBOX", `${game.name} added to the offline catalog`);
+            }
+
+            function makeRatingBadge(game) {
+                const badge = document.createElement("button");
+                badge.className = "rating-badge";
+                badge.type = "button";
+                badge.textContent = game.rating;
+                badge.style.backgroundColor = RATING_COLORS[game.rating] || RATING_COLORS.E;
+                badge.title = "Change rating";
+                badge.setAttribute("aria-label", `Rating ${game.rating}. Change rating`);
+                badge.addEventListener("click", async (event) => {
+                    event.stopPropagation();
+                    const index = RATINGS.indexOf(game.rating);
+                    game.rating = RATINGS[(index + 1) % RATINGS.length];
+                    await saveGame(game);
+                    await refreshCatalog();
+                });
+                return badge;
+            }
+
+            function makeGameCard(game) {
+                const card = document.createElement("article");
+                card.className = "game-card";
+                const cover = document.createElement("div");
+                cover.className = "cover";
+                if (game.cover) {
+                    const image = document.createElement("img");
+                    image.src = game.cover;
+                    image.alt = `${game.name} cover`;
+                    cover.append(image);
+                } else {
+                    const placeholder = document.createElement("span");
+                    placeholder.className = "cover-placeholder";
+                    placeholder.textContent = "NG";
+                    cover.append(placeholder);
+                }
+                cover.append(makeRatingBadge(game));
+
+                const content = document.createElement("div");
+                content.className = "game-card-content";
+                const title = document.createElement("h2");
+                title.className = "game-title";
+                title.textContent = game.name;
+                const filename = document.createElement("div");
+                filename.className = "game-filename";
+                filename.textContent = game.fileName;
+                const actions = document.createElement("div");
+                actions.className = "card-actions";
+
+                const play = document.createElement("button");
+                play.className = "play-button";
+                play.type = "button";
+                play.textContent = "PLAY";
+                play.addEventListener("click", () => launchGame(game.id));
+
+                const medals = document.createElement("button");
+                medals.type = "button";
+                medals.textContent = `MEDALS (${game.medals.length})`;
+                medals.addEventListener("click", () => showMedals(game));
+
+                const coverButton = document.createElement("button");
+                coverButton.type = "button";
+                coverButton.textContent = "COVER";
+                coverButton.addEventListener("click", () => {
+                    state.coverGameId = game.id;
+                    elements.coverInput.click();
+                });
+
+                const remove = document.createElement("button");
+                remove.className = "delete-button";
+                remove.type = "button";
+                remove.textContent = "REMOVE";
+                remove.addEventListener("click", async () => {
+                    if (window.confirm(`Remove ${game.name} from this device?`)) {
+                        await deleteGame(game.id);
+                        await refreshCatalog();
+                    }
+                });
+                actions.append(play, medals, coverButton, remove);
+                content.append(title, filename, actions);
+                card.append(cover, content);
+                return card;
+            }
+
+            async function refreshCatalog() {
+                state.games = await readAllGames();
+                state.games.sort((first, second) => second.addedAt - first.addedAt);
+                const visibleGames = state.filter === "ALL"
+                    ? state.games
+                    : state.games.filter((game) => game.rating === state.filter);
+                elements.gameGrid.replaceChildren(...visibleGames.map(makeGameCard));
+                elements.catalogCount.textContent = `${state.games.length} ${state.games.length === 1 ? "game" : "games"}`;
+                elements.emptyState.hidden = visibleGames.length > 0;
+                elements.emptyState.textContent = state.games.length === 0
+                    ? "ВЫБЕРИТЕ + ЗАГРУЗИТЬ SWF, ЧТОБЫ ДОБАВИТЬ ИГРУ ДЛЯ ОФЛАЙН-ЗАПУСКА."
+                    : "НЕТ ИГР С ВЫБРАННЫМ РЕЙТИНГОМ.";
+            }
+
+            function showMedals(game) {
+                elements.modalTitle.textContent = `${game.name} MEDALS`;
+                elements.modalContent.replaceChildren();
+                if (!game.medals.length) {
+                    const empty = document.createElement("p");
+                    empty.className = "medal-empty";
+                    empty.textContent = "No medals have been unlocked for this game.";
+                    elements.modalContent.append(empty);
+                } else {
+                    const list = document.createElement("ul");
+                    list.className = "medal-list";
+                    for (const medal of game.medals) {
+                        const item = document.createElement("li");
+                        item.textContent = medal.name;
+                        list.append(item);
+                    }
+                    elements.modalContent.append(list);
+                }
+                elements.modalBackdrop.hidden = false;
+            }
+
+            async function setCustomCover(file) {
+                if (!file || !state.coverGameId) {
+                    return;
+                }
+                if (!/^image\/(png|jpeg|webp)$/.test(file.type)) {
+                    showToast("NeshBOX", "Choose a PNG, JPEG, or WebP image");
+                    return;
+                }
+                const dataUrl = await new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = () => resolve(reader.result);
+                    reader.onerror = () => reject(reader.error || new Error("Unable to read the cover image"));
+                    reader.readAsDataURL(file);
+                });
+                const game = state.games.find((entry) => entry.id === state.coverGameId);
+                if (game) {
+                    game.cover = dataUrl;
+                    game.coverType = "custom";
+                    await saveGame(game);
+                    await refreshCatalog();
+                }
+                state.coverGameId = null;
+            }
+
+            function createButton(label, className, action) {
+                const button = document.createElement("button");
+                button.type = "button";
+                button.className = className;
+                button.textContent = label;
+                button.addEventListener("click", action);
+                return button;
+            }
+
+            async function launchGame(gameId) {
+                const game = state.games.find((entry) => entry.id === gameId);
+                if (!game || !window.RufflePlayer) {
+                    showToast("NeshBOX", "The local Ruffle player could not be loaded");
+                    return;
+                }
+                closeGame();
+                state.activeGameId = game.id;
+                state.pressedKeys.clear();
+                state.controllerKeys.clear();
+
+                const gameView = document.createElement("section");
+                gameView.className = "game-view";
+                gameView.setAttribute("aria-label", game.name);
+                const toolbar = document.createElement("div");
+                toolbar.className = "game-toolbar";
+                const name = document.createElement("div");
+                name.className = "game-name";
+                name.textContent = game.name;
+                const toolbarActions = document.createElement("div");
+                const toggleControls = createButton("HIDE CONTROLS", "", () => {
+                    const hidden = controls.classList.toggle("hidden");
+                    toggleControls.textContent = hidden ? "SHOW CONTROLS" : "HIDE CONTROLS";
+                });
+                const exit = createButton("EXIT", "", closeGame);
+                toolbarActions.append(toggleControls, exit);
+                toolbar.append(name, toolbarActions);
+
+                const host = document.createElement("div");
+                host.className = "player-host";
+                const controls = document.createElement("div");
+                controls.className = "touch-controls";
+                const dpad = document.createElement("div");
+                dpad.className = "dpad";
+                const actions = document.createElement("div");
+                actions.className = "action-pad";
+                const touchKey = (label, key, className) => {
+                    const button = createButton(label, `touch-button ${className || ""}`, () => {});
+                    button.addEventListener("contextmenu", (event) => event.preventDefault());
+                    button.addEventListener("pointerdown", (event) => {
+                        event.preventDefault();
+                        button.setPointerCapture(event.pointerId);
+                        pressTouchKey(button, key);
+                    });
+                    button.addEventListener("pointerup", () => releaseTouchKey(button));
+                    button.addEventListener("pointercancel", () => releaseTouchKey(button));
+                    button.addEventListener("lostpointercapture", () => releaseTouchKey(button));
+                    return button;
+                };
+                dpad.append(
+                    touchKey("UP", "ArrowUp", "up"),
+                    touchKey("LEFT", "ArrowLeft", "left"),
+                    touchKey("RIGHT", "ArrowRight", "right"),
+                    touchKey("DOWN", "ArrowDown", "down")
+                );
+                actions.append(
+                    touchKey("Z", "z", ""),
+                    touchKey("X", "x", ""),
+                    touchKey("SPACE", " ", "space-button")
+                );
+                controls.append(dpad, actions);
+                gameView.append(toolbar, host, controls);
+                document.body.append(gameView);
+
+                const player = window.RufflePlayer.newest().createPlayer();
+                player.setAttribute("tabindex", "0");
+                player.style.width = "100%";
+                player.style.height = "100%";
+                host.append(player);
+                state.activePlayer = player;
+                if (window.AndroidBridge && typeof window.AndroidBridge.setLandscape === "function") {
+                    window.AndroidBridge.setLandscape(true);
+                }
+                try {
+                    await player.load({ data: new Uint8Array(game.swf) });
+                    player.focus();
+                    window.setTimeout(() => {
+                        if (state.activePlayer === player && !game.cover
+                                && !state.manualCoverGames.has(game.id)) {
+                            capturePlayerCover(player, game.id);
+                        }
+                    }, 3500);
+                } catch (error) {
+                    showToast("NeshBOX", `Game could not be started: ${error.message || "unknown error"}`);
+                }
+            }
+
+            function pressTouchKey(button, key) {
+                if (state.activeTouchKeys.has(button)) {
+                    return;
+                }
+                state.activeTouchKeys.set(button, key);
+                dispatchPlayerKey(key, true);
+            }
+
+            function releaseTouchKey(button) {
+                const key = state.activeTouchKeys.get(button);
+                if (key) {
+                    state.activeTouchKeys.delete(button);
+                    dispatchPlayerKey(key, false);
+                }
+            }
+
+            function capturePlayerCover(player, gameId) {
+                try {
+                    const canvas = player.shadowRoot && player.shadowRoot.querySelector("canvas");
+                    if (!canvas || canvas.width < 1 || canvas.height < 1) {
+                        return;
+                    }
+                    const game = state.games.find((entry) => entry.id === gameId);
+                    if (!game || game.cover || state.manualCoverGames.has(gameId)) {
+                        return;
+                    }
+                    game.cover = canvas.toDataURL("image/png");
+                    game.coverType = "screenshot";
+                    saveGame(game)
+                        .then(refreshCatalog)
+                        .catch((error) => console.error("Unable to save the game screenshot", error));
+                } catch (error) {
+                    console.warn("Unable to capture the game canvas", error);
+                }
+            }
+
+            function closeGame() {
+                for (const key of state.pressedKeys) {
+                    dispatchPlayerKey(key, false);
+                }
+                for (const key of state.controllerKeys) {
+                    dispatchPlayerKey(key, false);
+                }
+                for (const [button, key] of state.activeTouchKeys) {
+                    state.activeTouchKeys.delete(button);
+                    dispatchPlayerKey(key, false);
+                }
+                state.pressedKeys.clear();
+                state.controllerKeys.clear();
+                state.activePlayer = null;
+                state.activeGameId = null;
+                const gameView = document.querySelector(".game-view");
+                if (gameView) {
+                    gameView.remove();
+                }
+                if (window.AndroidBridge && typeof window.AndroidBridge.setLandscape === "function") {
+                    window.AndroidBridge.setLandscape(false);
+                }
+            }
+
+            function dispatchPlayerKey(key, isDown) {
+                const player = state.activePlayer;
+                if (!player) {
+                    return;
+                }
+                const event = new KeyboardEvent(isDown ? "keydown" : "keyup", {
+                    key,
+                    code: key === " " ? "Space" : key.length === 1 ? `Key${key.toUpperCase()}` : key,
+                    bubbles: true,
+                    cancelable: true,
+                    composed: true,
+                    repeat: false
+                });
+                player.dispatchEvent(event);
+            }
+
+            function normalizeKey(key) {
+                if (key === " " || key === "Spacebar") {
+                    return " ";
+                }
+                if (key.length === 1) {
+                    return key.toLowerCase();
+                }
+                return key;
+            }
+
+            function isGameKey(key) {
+                return ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "w", "a", "s", "d",
+                    " ", "z", "x", "Enter"].includes(key);
+            }
+
+            function updateGamepadKeys() {
+                const gamepads = navigator.getGamepads ? navigator.getGamepads() : [];
+                const nextKeys = new Set();
+                for (const gamepad of gamepads) {
+                    if (!gamepad) {
+                        continue;
+                    }
+                    const axisX = gamepad.axes[0] || 0;
+                    const axisY = gamepad.axes[1] || 0;
+                    if (axisY < -0.5 || gamepad.buttons[12] && gamepad.buttons[12].pressed) {
+                        nextKeys.add("ArrowUp");
+                    }
+                    if (axisY > 0.5 || gamepad.buttons[13] && gamepad.buttons[13].pressed) {
+                        nextKeys.add("ArrowDown");
+                    }
+                    if (axisX < -0.5 || gamepad.buttons[14] && gamepad.buttons[14].pressed) {
+                        nextKeys.add("ArrowLeft");
+                    }
+                    if (axisX > 0.5 || gamepad.buttons[15] && gamepad.buttons[15].pressed) {
+                        nextKeys.add("ArrowRight");
+                    }
+                    if (gamepad.buttons[0] && gamepad.buttons[0].pressed) {
+                        nextKeys.add(" ");
+                    }
+                    if (gamepad.buttons[1] && gamepad.buttons[1].pressed) {
+                        nextKeys.add("z");
+                    }
+                    if (gamepad.buttons[2] && gamepad.buttons[2].pressed) {
+                        nextKeys.add("x");
+                    }
+                    if (gamepad.buttons[9] && gamepad.buttons[9].pressed) {
+                        nextKeys.add("Enter");
+                    }
+                }
+                for (const key of state.controllerKeys) {
+                    if (!nextKeys.has(key)) {
+                        dispatchPlayerKey(key, false);
+                    }
+                }
+                for (const key of nextKeys) {
+                    if (!state.controllerKeys.has(key)) {
+                        dispatchPlayerKey(key, true);
+                    }
+                }
+                state.controllerKeys = nextKeys;
+                window.requestAnimationFrame(updateGamepadKeys);
+            }
+
+            async function storeMedalForCurrentGame(name) {
+                if (!state.activeGameId) {
+                    return;
+                }
+                const game = state.games.find((entry) => entry.id === state.activeGameId);
+                if (!game) {
+                    return;
+                }
+                const medalName = String(name || "Medal").slice(0, 160);
+                if (!game.medals.some((medal) => medal.name === medalName)) {
+                    game.medals.push({ name: medalName, unlockedAt: Date.now() });
+                    await saveGame(game);
+                    await refreshCatalog();
+                }
+                showToast("NEWGROUNDS MEDAL", medalName);
+            }
+
+            function requestText(url, body, init) {
+                const method = (init && init.method) || (typeof Request !== "undefined" && url instanceof Request
+                    ? url.method
+                    : "GET");
+                const rawBody = (init && init.body) || (typeof Request !== "undefined" && url instanceof Request
+                    ? url.body
+                    : "");
+                const bodyText = typeof rawBody === "string" ? rawBody : "";
+                const unlockRequested = /(?:Medal\.unlock|unlockMedal)/i.test(bodyText)
+                    || /(?:Medal\.unlock|unlockMedal)/i.test(String(url));
+                let medalName = "Medal";
+                try {
+                    const parsed = JSON.parse(bodyText);
+                    const findName = (value) => {
+                        if (!value || typeof value !== "object") {
+                            return null;
+                        }
+                        for (const [key, nested] of Object.entries(value)) {
+                            if (/medal.*name|name/i.test(key) && typeof nested === "string") {
+                                return nested;
+                            }
+                            const found = findName(nested);
+                            if (found) {
+                                return found;
+                            }
+                        }
+                        return null;
+                    };
+                    medalName = findName(parsed) || medalName;
+                } catch (error) {
+                    const match = bodyText.match(/(?:medal(?:_name)?|name)["'=:\s]+([^"&},]+)/i);
+                    if (match) {
+                        medalName = decodeURIComponent(match[1].replace(/\+/g, " "));
+                    }
+                }
+                return { method, unlockRequested, medalName };
+            }
+
+            function isBlockedGameService(url) {
+                try {
+                    const host = new URL(url, window.location.href).hostname.toLowerCase();
+                    return host === "newgrounds.io" || host.endsWith(".newgrounds.io")
+                        || host === "ngads.com" || host.endsWith(".ngads.com");
+                } catch (error) {
+                    return false;
+                }
+            }
+
+            function installNetworkInterceptors() {
+                const nativeFetch = window.fetch.bind(window);
+                window.fetch = function (input, init) {
+                    const url = input instanceof Request ? input.url : String(input);
+                    if (!isBlockedGameService(url)) {
+                        return nativeFetch(input, init);
+                    }
+                    const details = requestText(url, null, init || {});
+                    if (details.unlockRequested) {
+                        storeMedalForCurrentGame(details.medalName)
+                            .catch((error) => console.error("Unable to store the medal", error));
+                    }
+                    return Promise.resolve(new Response(JSON.stringify({ success: true }), {
+                        status: 200,
+                        headers: { "Content-Type": "application/json" }
+                    }));
+                };
+
+                const nativeOpen = XMLHttpRequest.prototype.open;
+                const nativeSend = XMLHttpRequest.prototype.send;
+                const xhrMetadata = new WeakMap();
+                XMLHttpRequest.prototype.open = function (method, url) {
+                    const result = nativeOpen.apply(this, arguments);
+                    xhrMetadata.set(this, { method, url: String(url) });
+                    for (const property of ["readyState", "status", "statusText", "responseText", "response"]) {
+                        try {
+                            delete this[property];
+                        } catch (error) {
+                            console.warn("Unable to reset an intercepted request property", error);
+                        }
+                    }
+                    return result;
+                };
+                XMLHttpRequest.prototype.send = function (body) {
+                    const metadata = xhrMetadata.get(this);
+                    if (!metadata || !isBlockedGameService(metadata.url)) {
+                        return nativeSend.apply(this, arguments);
+                    }
+                    const details = requestText(metadata.url, body, { method: metadata.method, body });
+                    const xhr = this;
+                    const responseText = JSON.stringify({ success: true });
+                    if (details.unlockRequested) {
+                        storeMedalForCurrentGame(details.medalName)
+                            .catch((error) => console.error("Unable to store the medal", error));
+                    }
+                    const responseType = xhr.responseType;
+                    const properties = {
+                        readyState: 4,
+                        status: 200,
+                        statusText: "OK",
+                        responseText,
+                        response: responseType === "json" ? { success: true } : responseText
+                    };
+                    for (const [property, value] of Object.entries(properties)) {
+                        try {
+                            Object.defineProperty(xhr, property, {
+                                configurable: true,
+                                get: () => value
+                            });
+                        } catch (error) {
+                            console.warn(`Unable to set intercepted ${property}`, error);
+                        }
+                    }
+                    window.setTimeout(() => {
+                        xhr.dispatchEvent(new Event("readystatechange"));
+                        xhr.dispatchEvent(new Event("load"));
+                        xhr.dispatchEvent(new Event("loadend"));
+                    }, 0);
+                };
+            }
+
+            function encodeArrayBuffer(buffer) {
+                const bytes = new Uint8Array(buffer);
+                let binary = "";
+                const chunkSize = 0x8000;
+                for (let offset = 0; offset < bytes.length; offset += chunkSize) {
+                    binary += String.fromCharCode(...bytes.subarray(offset, offset + chunkSize));
+                }
+                return btoa(binary);
+            }
+
+            function decodeBase64(value) {
+                const binary = atob(value);
+                const bytes = new Uint8Array(binary.length);
+                for (let index = 0; index < binary.length; index += 1) {
+                    bytes[index] = binary.charCodeAt(index);
+                }
+                return bytes.buffer;
+            }
+
+            async function exportBackup() {
+                const games = await readAllGames();
+                const backupGames = games.map((game) => ({
+                    ...game,
+                    swf: encodeArrayBuffer(game.swf)
+                }));
+                const backup = {
+                    format: "NeshBOX",
+                    version: 1,
+                    exportedAt: new Date().toISOString(),
+                    games: backupGames
+                };
+                const json = JSON.stringify(backup);
+                if (window.AndroidBridge && typeof window.AndroidBridge.saveBackup === "function") {
+                    window.AndroidBridge.saveBackup(btoa(unescape(encodeURIComponent(json))));
+                    return;
+                }
+                const blob = new Blob([json], { type: "application/json" });
+                const link = document.createElement("a");
+                link.href = URL.createObjectURL(blob);
+                link.download = "neshbox_backup.json";
+                link.click();
+                URL.revokeObjectURL(link.href);
+            }
+
+            async function importBackup(file) {
+                if (!file) {
+                    return;
+                }
+                const payload = JSON.parse(await file.text());
+                if (payload.format !== "NeshBOX" || !Array.isArray(payload.games)) {
+                    throw new Error("The selected file is not a NeshBOX backup");
+                }
+                for (const entry of payload.games) {
+                    if (!entry || typeof entry.id !== "string" || typeof entry.fileName !== "string"
+                            || typeof entry.name !== "string" || typeof entry.swf !== "string") {
+                        throw new Error("The backup contains an invalid game record");
+                    }
+                    const game = {
+                        id: entry.id,
+                        name: entry.name,
+                        fileName: entry.fileName,
+                        swf: decodeBase64(entry.swf),
+                        cover: typeof entry.cover === "string" ? entry.cover : null,
+                        coverType: typeof entry.coverType === "string" ? entry.coverType : "none",
+                        rating: RATINGS.includes(entry.rating) ? entry.rating : "E",
+                        medals: Array.isArray(entry.medals) ? entry.medals : [],
+                        addedAt: Number(entry.addedAt) || Date.now()
+                    };
+                    await saveGame(game);
+                }
+                await refreshCatalog();
+                showToast("NeshBOX", `${payload.games.length} games imported`);
+            }
+
+            elements.addGame.addEventListener("click", () => elements.swfInput.click());
+            elements.openSite.addEventListener("click", () => {
+                if (window.AndroidBridge && typeof window.AndroidBridge.openWebsite === "function") {
+                    window.AndroidBridge.openWebsite();
+                } else {
+                    window.open("https://androidplatform.net", "_blank", "noopener");
+                }
+            });
+            elements.swfInput.addEventListener("change", async () => {
+                const file = elements.swfInput.files && elements.swfInput.files[0];
+                elements.swfInput.value = "";
+                if (!file) {
+                    return;
+                }
+                if (!/\.swf$/i.test(file.name)) {
+                    showToast("NeshBOX", "Choose a SWF file");
+                    return;
+                }
+                try {
+                    await addSwfFile(file);
+                } catch (error) {
+                    showToast("NeshBOX", `Unable to add the game: ${error.message || "unknown error"}`);
+                }
+            });
+            elements.coverInput.addEventListener("change", async () => {
+                const file = elements.coverInput.files && elements.coverInput.files[0];
+                elements.coverInput.value = "";
+                try {
+                    await setCustomCover(file);
+                } catch (error) {
+                    showToast("NeshBOX", `Unable to set the cover: ${error.message || "unknown error"}`);
+                }
+            });
+            elements.exportBackup.addEventListener("click", () => {
+                exportBackup().catch((error) => showToast("NeshBOX", `Export failed: ${error.message}`));
+            });
+            elements.importBackup.addEventListener("click", () => elements.backupInput.click());
+            elements.backupInput.addEventListener("change", async () => {
+                const file = elements.backupInput.files && elements.backupInput.files[0];
+                elements.backupInput.value = "";
+                try {
+                    await importBackup(file);
+                } catch (error) {
+                    showToast("NeshBOX", `Import failed: ${error.message || "invalid backup"}`);
+                }
+            });
+            document.querySelectorAll(".rating-filters button").forEach((button) => {
+                button.addEventListener("click", async () => {
+                    state.filter = button.dataset.filter;
+                    document.querySelectorAll(".rating-filters button")
+                        .forEach((item) => item.classList.toggle("selected", item === button));
+                    await refreshCatalog();
+                });
+            });
+            elements.modalClose.addEventListener("click", () => {
+                elements.modalBackdrop.hidden = true;
+            });
+            elements.modalBackdrop.addEventListener("click", (event) => {
+                if (event.target === elements.modalBackdrop) {
+                    elements.modalBackdrop.hidden = true;
+                }
+            });
+
+            window.addEventListener("keydown", (event) => {
+                if (!state.activePlayer) {
+                    return;
+                }
+                const key = normalizeKey(event.key);
+                if (!isGameKey(key)) {
+                    return;
+                }
+                event.preventDefault();
+                if (!state.pressedKeys.has(key)) {
+                    state.pressedKeys.add(key);
+                    dispatchPlayerKey(key, true);
+                }
+                state.activePlayer.focus();
+            }, true);
+            window.addEventListener("keyup", (event) => {
+                const key = normalizeKey(event.key);
+                if (state.pressedKeys.has(key)) {
+                    state.pressedKeys.delete(key);
+                    dispatchPlayerKey(key, false);
+                    event.preventDefault();
+                }
+            }, true);
+            window.addEventListener("gamepadconnected", () => {
+                const controls = document.querySelector(".touch-controls");
+                if (controls) {
+                    controls.classList.add("hidden");
+                    const toggle = document.querySelector(".game-toolbar button");
+                    if (toggle) {
+                        toggle.textContent = "SHOW CONTROLS";
+                    }
+                }
+                showToast("NeshBOX", "Gamepad connected");
+            });
+            window.addEventListener("gamepaddisconnected", () => {
+                showToast("NeshBOX", "Gamepad disconnected");
+            });
+            window.addEventListener("blur", () => {
+                for (const key of state.pressedKeys) {
+                    dispatchPlayerKey(key, false);
+                }
+                state.pressedKeys.clear();
+            });
+
+            installNetworkInterceptors();
+            if (window.RufflePlayer) {
+                window.RufflePlayer.config = {
+                    autoplay: "on",
+                    unmuteOverlay: "hidden",
+                    splashScreen: false
+                };
+            }
+            openDatabase()
+                .then((database) => {
+                    state.database = database;
+                    return refreshCatalog();
+                })
+                .catch((error) => {
+                    showToast("NeshBOX", `Catalog storage is unavailable: ${error.message}`);
+                    console.error("Unable to initialize the game catalog", error);
+                });
+            window.requestAnimationFrame(updateGamepadKeys);
+            window.NeshBox = {
+                exitGameFromAndroid: closeGame,
+                launchGame,
+                refreshCatalog
+            };
+        })();
+    </script>
+</body>
+</html>
